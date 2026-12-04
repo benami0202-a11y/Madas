@@ -52,6 +52,17 @@ export const LIFECYCLE: Record<string, { label: string; tone: Tone }> = {
   lost: { label: "אבד", tone: "gray" },
 };
 
+export const ROUTINE_STATUS: Record<string, { label: string; tone: Tone }> = {
+  checked: { label: "נבדק בתקופה הנוכחית", tone: "green" },
+  overdue: { label: "לא נבדק — באיחור", tone: "red" },
+  never: { label: "לא נבדק מעולם", tone: "orange" },
+};
+export const CHECK_RESULT: Record<string, { label: string; tone: Tone }> = {
+  ok: { label: "תקין", tone: "green" },
+  not_ok: { label: "לא תקין", tone: "red" },
+  none: { label: "לא נבדק", tone: "gray" },
+};
+
 export const OWNERSHIP: Record<string, string> = { binum: "בינום", contractor: "קבלן", rental: "שכירות" };
 export const TRACKING: Record<string, string> = { individual: "מעקב פרטני", quantity: "מעקב כמותי" };
 export const INSPECTION_REQ: Record<string, string> = { yes: "נדרשת", no: "לא נדרשת", unknown: "לא ידוע (חסר)" };
@@ -96,6 +107,7 @@ export const EVENT: Record<string, string> = {
   lost: "סומן כאבוד",
   inspection: "תועדה בדיקה",
   edited: "פרטים עודכנו",
+  routine_check: "בדיקה שוטפת",
 };
 
 export function errMsg(e: unknown): string {

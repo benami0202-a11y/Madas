@@ -1,26 +1,47 @@
 @import "tailwindcss";
+@import "@fontsource-variable/rubik";
+@import "@fontsource/noto-sans-arabic/400.css";
+@import "@fontsource/noto-sans-arabic/600.css";
+@import "@fontsource/noto-sans-arabic/700.css";
 
 @theme {
-  --font-sans: "Rubik", "Segoe UI", "Arial Hebrew", Arial, "Noto Sans Hebrew", sans-serif;
-  --color-brand-50: #eef6ff;
-  --color-brand-100: #d9eaff;
-  --color-brand-600: #1d5fbf;
-  --color-brand-700: #174c99;
-  --color-brand-900: #0f2f5e;
+  --font-sans: "Rubik Variable", "Noto Sans Arabic", "Segoe UI", Arial, sans-serif;
+  --color-brand-50: #eef5ff;
+  --color-brand-100: #dbe8ff;
+  --color-brand-200: #bcd4ff;
+  --color-brand-500: #3b74e0;
+  --color-brand-600: #1f5bcc;
+  --color-brand-700: #1848a3;
+  --color-brand-800: #133a82;
+  --color-brand-900: #0d2858;
+  --color-accent-400: #fbbf24;
+  --color-accent-500: #f59e0b;
 }
 
 html { -webkit-text-size-adjust: 100%; }
-body { background: #f4f6f9; color: #15202b; }
+html[lang="ar"] body { font-family: "Noto Sans Arabic", "Rubik Variable", sans-serif; }
+body {
+  color: #0f1b2d;
+  background:
+    radial-gradient(1200px 400px at 100% -10%, #dbe8ff 0%, transparent 60%),
+    radial-gradient(900px 300px at -10% 0%, #fff4d6 0%, transparent 55%),
+    #f3f6fb;
+  background-attachment: fixed;
+}
 
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-base font-semibold transition min-h-12 disabled:opacity-50 disabled:cursor-not-allowed; }
-.btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-900; }
-.btn-secondary { @apply btn bg-white text-brand-700 border border-brand-100 hover:bg-brand-50; }
-.btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-base font-semibold transition min-h-12 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]; }
+.btn-primary { @apply btn bg-gradient-to-b from-brand-500 to-brand-700 text-white shadow-md shadow-brand-600/25 hover:from-brand-600 hover:to-brand-800; }
+.btn-secondary { @apply btn bg-white text-brand-700 border border-slate-200 shadow-sm hover:border-brand-200 hover:bg-brand-50; }
+.btn-danger { @apply btn bg-gradient-to-b from-red-500 to-red-700 text-white shadow-md shadow-red-600/20 hover:to-red-800; }
 .btn-sm { @apply min-h-9 px-3 py-1.5 text-sm rounded-lg; }
-.input { @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100 min-h-12; }
+.input { @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-base shadow-inner shadow-slate-100 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100 min-h-12; }
 .label { @apply block text-sm font-medium text-slate-700 mb-1; }
-.card { @apply rounded-2xl bg-white shadow-sm border border-slate-200; }
+.card { @apply rounded-2xl bg-white/95 shadow-[0_1px_2px_rgba(15,27,45,0.04),0_8px_24px_-12px_rgba(15,27,45,0.12)] border border-slate-200/80; }
 .table { @apply w-full text-sm; }
-.table th { @apply bg-slate-50 text-slate-600 font-semibold text-right px-3 py-2 border-b border-slate-200 whitespace-nowrap; }
-.table td { @apply px-3 py-2 border-b border-slate-100 align-top; }
+.table th { @apply bg-slate-50/80 text-slate-600 font-semibold text-start px-3 py-2.5 border-b border-slate-200 whitespace-nowrap; }
+.table td { @apply px-3 py-2.5 border-b border-slate-100 align-top; }
+.table tbody tr:hover td { @apply bg-brand-50/40; }
 .link { @apply text-brand-600 underline-offset-2 hover:underline; }
+.chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1.5 border text-sm whitespace-nowrap transition; }
+.chip-on { @apply bg-brand-600 text-white border-brand-600 shadow-sm; }
+.chip-off { @apply bg-white border-slate-300 text-slate-700 hover:border-brand-300; }

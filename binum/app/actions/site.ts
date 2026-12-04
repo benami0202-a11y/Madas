@@ -118,6 +118,7 @@ export async function updateFault(fd: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("update_fault", {
     p_fault: str(fd, "fault_id"), p_status: str(fd, "status"), p_responsible: str(fd, "responsible"), p_repair_notes: str(fd, "repair_notes"),
+    p_repaired_at: str(fd, "repaired_at") || null,
   });
   failIf(error, path);
   back(path, "ok", "סטטוס התקלה עודכן");
@@ -126,7 +127,7 @@ export async function updateFault(fd: FormData) {
 export async function returnToService(fd: FormData) {
   const path = `/units/${str(fd, "unit_id")}`;
   const supabase = await createClient();
-  const { error } = await supabase.rpc("approve_return_to_service", { p_fault: str(fd, "fault_id"), p_notes: str(fd, "notes") });
+  const { error } = await supabase.rpc("approve_return_to_service", { p_fault: str(fd, "fault_id"), p_notes: str(fd, "notes"), p_repaired_at: str(fd, "repaired_at") || null });
   failIf(error, path);
   back(path, "ok", "הפריט אושר לחזרה לשימוש");
 }
