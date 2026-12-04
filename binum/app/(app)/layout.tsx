@@ -17,18 +17,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       <header className="sticky top-0 z-20 bg-gradient-to-l from-brand-900 via-brand-800 to-brand-700 text-white shadow-lg shadow-brand-900/20">
-        <div className="mx-auto max-w-6xl px-3 py-2 flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2 whitespace-nowrap">
+        <div className="mx-auto max-w-6xl px-3 py-2 flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1">
+          <Link href="/" className="flex items-center gap-2 whitespace-nowrap me-auto sm:me-0">
             <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-400 text-brand-900 font-black text-lg shadow">ב</span>
             <span className="leading-tight">
               <span className="block font-extrabold text-lg">{t("בינום")}</span>
               <span className="hidden sm:block text-[11px] text-brand-100">{t("מלאי ותקינות ציוד")}</span>
             </span>
           </Link>
-          <nav className="flex-1 overflow-x-auto">
-            <ul className="flex gap-1 text-sm">
+          <nav className="order-last w-full sm:order-none sm:w-auto sm:flex-1 overflow-x-auto -mx-1 sm:mx-0 border-t border-white/10 sm:border-0 pt-1 sm:pt-0">
+            <ul className="flex flex-wrap sm:flex-nowrap gap-x-0.5 gap-y-0 sm:gap-1 text-[13px] sm:text-sm">
               {nav.map((n) => (
-                <li key={n.href}><Link href={n.href} className="flex items-center gap-1.5 rounded-lg px-3 py-2 hover:bg-white/10 whitespace-nowrap"><span aria-hidden>{n.icon}</span>{n.label}</Link></li>
+                <li key={n.href}><Link href={n.href} className="flex items-center gap-1 sm:gap-1.5 rounded-lg px-2 py-1.5 sm:px-3 sm:py-2 hover:bg-white/10 whitespace-nowrap"><span aria-hidden>{n.icon}</span>{n.label}</Link></li>
               ))}
             </ul>
           </nav>

@@ -11,7 +11,8 @@ import { localName } from "@/lib/i18n/translate";
 export default async function ManagementPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const t = await getT();
   const locale = await getLocale();
-  await requireManagement();
+  const ctx = await requireManagement();
+  const mySites = ctx.memberships.filter((m) => m.site);
   const sp = await searchParams;
   const f = filtersFrom(sp);
   const supabase = await createClient();
@@ -46,6 +47,17 @@ export default async function ManagementPage({ searchParams }: { searchParams: P
     <>
       <PageHeader title={t("לוח הנהלה")} subtitle={t("תמונה מרוכזת מכל האתרים. לחיצה על מספר פותחת את הרשימה שממנה הוא חושב.")}
         actions={<Link className="btn-secondary btn-sm" href={`/reports?${qsOf(f)}`}>{t("ייצוא")}</Link>} />
+      {mySites.length > 0 && (
+        <div className="mb-4">
+          <div className="text-sm font-semibold text-slate-600 mb-2">{t("האתרים שלי")}</div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {mySites.map((m) => (
+              <Link key={m.site_id} href={`/sites/${m.site_id}`} className="btn-primary !justify-start !py-3"><span aria-hidden>🏗️</span> {m.site!.name}</Link>
+            ))}
+            <Link href="/sites" className="btn-secondary !py-3"><span aria-hidden>🗂️</span> {t("כל האתרים")}</Link>
+          </div>
+        </div>
+      )}
       <FilterBar action="/management" f={f} sites={sites ?? []} types={(types ?? []).map((x) => ({ ...x, label: localName(locale, x) }))} categories={(cats ?? []).map((x) => ({ ...x, label: localName(locale, x) }))} />
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2 mb-4">
         <Stat label={t("יחידות פרטניות")} value={tot("units")} href={L("units")} />
