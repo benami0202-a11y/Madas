@@ -66,6 +66,32 @@ export async function receiveEquipment(fd: FormData) {
   back(`/sites/${siteId}`, "ok", `נקלט: ${type!.name}`);
 }
 
+/** Quick visual checklist: many equipment types at once, quantities only. Unit details can be completed later on each unit card. */
+export async function receiveBulk(fd: FormData) {
+  const siteId = str(fd, "site_id");
+  const path = `/sites/${siteId}/receive`;
+  if (!isUuid(siteId)) back(path, "error", "אתר לא תקין");
+  let items: { typeId: string; qty: number }[] = [];
+  try { items = JSON.parse(str(fd, "items") || "[]"); } catch { items = []; }
+  items = items.filter((x) => isUuid(x.typeId) && Number.isInteger(x.qty) && x.qty > 0 && x.qty <= 500);
+  if (!items.length) back(path, "error", "לא סומן אף פריט");
+  const supabase = await createClient();
+  const { data: types } = await supabase.from("equipment_types").select("id, tracking").in("id", items.map((x) => x.typeId));
+  const tracking = new Map((types ?? []).map((x) => [x.id, x.tracking]));
+  const common = { p_site: siteId, p_received_at: str(fd, "received_at"), p_source: str(fd, "source") || "מלאי קיים באתר", p_received_by_name: str(fd, "received_by_name") };
+  let done = 0;
+  for (const it of items) {
+    const tr = tracking.get(it.typeId);
+    if (!tr) continue;
+    const { error } = tr === "quantity"
+      ? await supabase.rpc("receive_quantity", { ...common, p_type: it.typeId, p_location: "", p_qty: it.qty, p_notes: "" })
+      : await supabase.rpc("receive_units", { ...common, p_type: it.typeId, p_units: Array.from({ length: it.qty }, () => ({ ownership: "binum" })), p_notes: "" });
+    if (error) back(path, "error", done ? `נשמרו ${done} סוגים, ואז אירעה שגיאה: ${error.message}` : error.message);
+    done++;
+  }
+  back(`/sites/${siteId}`, "ok", `נקלטו ${done} סוגי ציוד`);
+}
+
 // ---------------------------------------------------------------- catalog proposal
 export async function proposeType(fd: FormData) {
   const siteId = str(fd, "site_id");
@@ -80,14 +106,17 @@ export async function proposeType(fd: FormData) {
     const { error } = await supabase.storage.from("catalog").upload(imagePath, img, { contentType: img.type });
     failIf(error, path);
   }
+  const me = await uid(supabase);
+  const { data: prof } = await supabase.from("profiles").select("is_admin").eq("id", me).single();
+  const isAdmin = !!prof?.is_admin;
   const { error } = await supabase.from("equipment_types").insert({
     name: str(fd, "name"), category_id: str(fd, "category_id"), unit_label: str(fd, "unit_label") || "יח׳",
     tracking: str(fd, "tracking") === "quantity" ? "quantity" : "individual",
-    status: "pending", proposed_by: await uid(supabase), proposed_site_id: siteId,
+    status: isAdmin ? "approved" : "pending", proposed_by: me, proposed_site_id: siteId,
     image_path: imagePath, image_is_illustration: false, sort_order: 1000,
   });
   failIf(error, path);
-  back(backTo, "ok", "הפריט נוסף לאתר וממתין לאישור מנהל המערכת לפני פרסום בכל החברה");
+  back(backTo, "ok", isAdmin ? "הפריט נוסף לקטלוג" : "הפריט נוסף לאתר וממתין לאישור מנהל המערכת לפני פרסום בכל החברה");
 }
 
 // ---------------------------------------------------------------- unit card actions

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { receiveEquipment } from "@/app/actions/site";
 import { useT } from "@/lib/i18n/client";
+import { QuickReceive } from "./QuickReceive";
 
 type T = { id: string; name: string; categoryId: string; tracking: "individual" | "quantity"; unitLabel: string; imageUrl?: string; pending: boolean };
 
@@ -12,12 +13,25 @@ export function ReceiveForm({ siteId, types, categories, today, defaultName, pro
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [n, setN] = useState(1);
+  const [mode, setMode] = useState<"quick" | "detailed">("quick");
   const ty = types.find((x) => x.id === typeId);
   const list = types.filter((x) => (!q || x.name.toLowerCase().includes(q.trim().toLowerCase())) && (!cat || x.categoryId === cat));
+
+  const tabs = (
+    <div className="flex gap-2 mb-3" role="tablist">
+      <button type="button" role="tab" aria-selected={mode === "quick"} onClick={() => setMode("quick")} className={`chip ${mode === "quick" ? "chip-on" : "chip-off"}`}>✅ {t("רשימה מהירה עם תמונות")}</button>
+      <button type="button" role="tab" aria-selected={mode === "detailed"} onClick={() => setMode("detailed")} className={`chip ${mode === "detailed" ? "chip-on" : "chip-off"}`}>📝 {t("קליטה מפורטת")}</button>
+    </div>
+  );
+
+  if (!ty && mode === "quick") {
+    return <>{tabs}<QuickReceive siteId={siteId} types={types} categories={categories} today={today} defaultName={defaultName} proposeHref={proposeHref} onDetailed={(id) => { setMode("detailed"); setTypeId(id); }} /></>;
+  }
 
   if (!ty) {
     return (
       <div className="space-y-3">
+        {tabs}
         <div className="card p-3 space-y-2">
           <input className="input" placeholder={t("חיפוש סוג ציוד…")} value={q} onChange={(e) => setQ(e.target.value)} />
           <select className="input" value={cat} onChange={(e) => setCat(e.target.value)} aria-label={t("קטגוריה")}>
