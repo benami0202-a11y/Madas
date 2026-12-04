@@ -33,6 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </ul>
           </nav>
           <LanguageSwitcher />
+          <Link href="/auth/set-password" className="text-xs rounded-lg px-2 py-1.5 hover:bg-white/10 whitespace-nowrap" title={t("שינוי סיסמה")}><span aria-hidden>🔑</span><span className="hidden sm:inline"> {t("שינוי סיסמה")}</span></Link>
           <form action="/auth/signout" method="post">
             <button className="text-xs rounded-lg px-2 py-1.5 hover:bg-white/10 whitespace-nowrap" title={ctx.email}>{t("התנתקות")}</button>
           </form>

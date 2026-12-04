@@ -3,7 +3,7 @@ import { Flash } from "@/components/ui";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { getT } from "@/lib/i18n/server";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string; next?: string }> }) {
   const sp = await searchParams;
   const t = await getT();
   return (
@@ -17,6 +17,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
         <Flash sp={sp} />
         <form action={signIn} className="card p-5 space-y-4">
+          {sp.next && <input type="hidden" name="next" value={sp.next} />}
           <div>
             <label className="label" htmlFor="email">{t("דוא״ל")}</label>
             <input className="input" id="email" name="email" type="email" autoComplete="email" required dir="ltr" />
