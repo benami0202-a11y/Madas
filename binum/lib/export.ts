@@ -12,7 +12,7 @@ export async function toXlsx(r: Report): Promise<Buffer> {
   wb.created = new Date();
   r.sections.forEach((s, i) => {
     const name = (s.title.replace(/[\\/*?:[\]]/g, "").slice(0, 28) || `גיליון ${i + 1}`);
-    const ws = wb.addWorksheet(name, { views: [{ rightToLeft: true, state: "frozen", ySplit: 3 }] });
+    const ws = wb.addWorksheet(name, { views: [{ rightToLeft: (r.dir ?? "rtl") === "rtl", state: "frozen", ySplit: 3 }] });
     ws.addRow([r.title]).font = { bold: true, size: 14 };
     ws.addRow([`${s.title} · ${r.subtitle}`]).font = { color: { argb: "FF555555" } };
     const head = ws.addRow(s.columns);
@@ -29,13 +29,14 @@ export async function toXlsx(r: Report): Promise<Buffer> {
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
 
-// ------------------------------------------------------------------ PDF (Hebrew, RTL)
+// ------------------------------------------------------------------ PDF (Hebrew / Arabic / English / Russian)
 const bidi = bidiFactory();
+const ARABIC = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 
-/** Logical → visual order for one line, so PDF glyphs (drawn left-to-right) read correctly in Hebrew. */
-export function visual(text: string): string {
+/** Logical → visual order for one line (character level). Kept for tests and plain-text checks. */
+export function visual(text: string, dir: "rtl" | "ltr" = "rtl"): string {
   if (!text) return "";
-  const levels = bidi.getEmbeddingLevels(text, "rtl");
+  const levels = bidi.getEmbeddingLevels(text, dir);
   const chars = text.split("");
   const mirrored = bidi.getMirroredCharactersMap(text, levels.levels);
   mirrored.forEach((ch, i) => { chars[i] = ch; });
@@ -47,29 +48,75 @@ export function visual(text: string): string {
 }
 
 /**
- * Draw a line in visual order glyph-by-glyph. fontkit (inside pdfkit) applies its own RTL run
- * reversal, which garbles mixed Hebrew/number text; drawing single characters sidesteps it.
- * Hebrew needs no contextual shaping, so per-character drawing is exact.
+ * Split a line into directional runs and return them in visual (left-to-right) order.
+ * Each run is still in logical order: fontkit (inside pdfkit) reverses right-to-left scripts
+ * itself and applies Arabic contextual shaping, so a run must reach it whole.
  */
-function drawVisualLine(doc: PDFKit.PDFDocument, text: string, x: number, y: number, width: number, align: "right" | "center") {
-  const v = visual(text);
-  const chars = v.split("");
-  const widths = chars.map((c) => doc.widthOfString(c));
+export function visualRuns(text: string, dir: "rtl" | "ltr"): { text: string; rtl: boolean }[] {
+  if (!text) return [];
+  const lv = bidi.getEmbeddingLevels(text, dir);
+  const L = lv.levels;
+  const chars = text.split("");
+  bidi.getMirroredCharactersMap(text, L).forEach((ch, i) => { chars[i] = ch; });
+  const runs: { start: number; end: number; level: number }[] = [];
+  let st = 0;
+  for (let i = 1; i <= chars.length; i++) {
+    if (i === chars.length || L[i] !== L[st]) { runs.push({ start: st, end: i, level: L[st] }); st = i; }
+  }
+  const max = Math.max(...runs.map((r) => r.level));
+  const minOdd = Math.min(...runs.map((r) => (r.level % 2 ? r.level : r.level + 1)));
+  let order = runs.slice();
+  for (let k = max; k >= minOdd; k--) {
+    const out: typeof runs = [];
+    for (let i = 0; i < order.length;) {
+      if (order[i].level >= k) {
+        let j = i;
+        while (j < order.length && order[j].level >= k) j++;
+        out.push(...order.slice(i, j).reverse());
+        i = j;
+      } else out.push(order[i++]);
+    }
+    order = out;
+  }
+  return order.map((r) => ({ text: chars.slice(r.start, r.end).join(""), rtl: r.level % 2 === 1 }));
+}
+
+type Fonts = { regular: string; bold: string; arabic: string; arabicBold: string };
+
+/** Draw one line run by run in visual order, choosing an Arabic-capable font for Arabic runs. */
+function drawLine(doc: PDFKit.PDFDocument, text: string, x: number, y: number, width: number, align: "start" | "center", dir: "rtl" | "ltr", bold: boolean, size: number) {
+  const pieces = visualRuns(text, dir).flatMap((r) => {
+    // split a run further where the script changes between Arabic and everything else
+    const parts = r.text.match(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+|[^\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/g) ?? [];
+    // In a right-to-left run, place words right-to-left ourselves; fontkit then only reverses
+    // (and, for Arabic, shapes) the glyphs inside each single word, which it does reliably.
+    const tokens = r.rtl ? parts.flatMap((p) => p.split(/( +)/).filter(Boolean)).reverse() : parts;
+    return tokens.map((p) => ({ text: p, font: ARABIC.test(p) ? (bold ? "ar-b" : "ar") : bold ? "he-b" : "he" }));
+  });
+  const widths = pieces.map((p) => doc.font(p.font).fontSize(size).widthOfString(p.text));
   const total = widths.reduce((a, b) => a + b, 0);
-  let cx = align === "right" ? x + width - total : x + (width - total) / 2;
-  chars.forEach((c, i) => {
-    if (c !== " ") doc.text(c, cx, y, { lineBreak: false });
+  let cx = align === "center" ? x + (width - total) / 2 : dir === "rtl" ? x + width - total : x;
+  pieces.forEach((p, i) => {
+    // align every font on a common baseline (the Arabic font has taller ascenders)
+    if (p.text.trim()) doc.font(p.font).fontSize(size).text(p.text, cx, y + size * 0.93, { lineBreak: false, baseline: "alphabetic" });
     cx += widths[i];
   });
 }
 
-const FONT = path.join(process.cwd(), "assets/fonts/DejaVuSans.ttf");
-const FONT_BOLD = path.join(process.cwd(), "assets/fonts/DejaVuSans-Bold.ttf");
+const FONTS: Fonts = {
+  regular: path.join(process.cwd(), "assets/fonts/DejaVuSans.ttf"),
+  bold: path.join(process.cwd(), "assets/fonts/DejaVuSans-Bold.ttf"),
+  arabic: path.join(process.cwd(), "assets/fonts/NotoSansArabic-Regular.ttf"),
+  arabicBold: path.join(process.cwd(), "assets/fonts/NotoSansArabic-Bold.ttf"),
+};
 
 export async function toPdf(r: Report): Promise<Buffer> {
+  const dir = r.dir ?? "rtl";
   const doc = new PDFDocument({ size: "A4", layout: "landscape", margins: { top: 36, bottom: 40, left: 30, right: 30 }, bufferPages: true, info: { Title: r.title } });
-  doc.registerFont("he", FONT);
-  doc.registerFont("he-b", FONT_BOLD);
+  doc.registerFont("he", FONTS.regular);
+  doc.registerFont("he-b", FONTS.bold);
+  doc.registerFont("ar", FONTS.arabic);
+  doc.registerFont("ar-b", FONTS.arabicBold);
   const chunks: Buffer[] = [];
   doc.on("data", (c: Buffer) => chunks.push(c));
   const done = new Promise<Buffer>((res) => doc.on("end", () => res(Buffer.concat(chunks))));
@@ -94,13 +141,11 @@ export async function toPdf(r: Report): Promise<Buffer> {
   };
   const rtlText = (text: string, x: number, y: number, width: number, font = "he", size = 9) => {
     const lines = wrap(text, width, font, size);
-    doc.font(font).fontSize(size);
     lines.forEach((ln, i) => {
       // a single token wider than the cell (e.g. a date) is shrunk to fit rather than broken
       let fs = size;
       while (fs > 5 && doc.font(font).fontSize(fs).widthOfString(ln) > width) fs -= 0.5;
-      doc.font(font).fontSize(fs);
-      drawVisualLine(doc, ln, x, y + i * (size + 2.5), width, "right");
+      drawLine(doc, ln, x, y + i * (size + 2.5), width, "start", dir, font === "he-b", fs);
     });
     return lines.length * (size + 2.5);
   };
@@ -112,10 +157,10 @@ export async function toPdf(r: Report): Promise<Buffer> {
 
   for (const s of r.sections) {
     const widths = (s.widths ?? s.columns.map(() => 100 / s.columns.length)).map((p) => (p / 100) * W);
-    // columns are laid out right-to-left
+    // columns follow the reading direction
     const xs: number[] = [];
-    let acc = L + W;
-    widths.forEach((w) => { acc -= w; xs.push(acc); });
+    let acc = dir === "rtl" ? L + W : L;
+    widths.forEach((w) => { if (dir === "rtl") { acc -= w; xs.push(acc); } else { xs.push(acc); acc += w; } });
     const header = () => {
       const h = Math.max(...s.columns.map((c, i) => wrap(c, widths[i] - 6, "he-b", 8.5).length)) * 11 + 6;
       doc.rect(L, y, W, h).fill("#e8eef7");
@@ -126,7 +171,7 @@ export async function toPdf(r: Report): Promise<Buffer> {
     if (y + 60 > bottom()) { doc.addPage(); y = doc.page.margins.top; }
     y += rtlText(s.title, L, y, W, "he-b", 11) + 4;
     header();
-    if (!s.rows.length) { y += rtlText("אין נתונים", L, y + 4, W - 6, "he", 9) + 10; continue; }
+    if (!s.rows.length) { y += rtlText(r.noData ?? "אין נתונים", L, y + 4, W - 6, "he", 9) + 10; continue; }
     s.rows.forEach((row, ri) => {
       const h = Math.max(...row.map((v, i) => wrap(String(v ?? ""), widths[i] - 6, "he", 8.5).length)) * 11 + 5;
       if (y + h > bottom()) { doc.addPage(); y = doc.page.margins.top; header(); }
@@ -143,8 +188,8 @@ export async function toPdf(r: Report): Promise<Buffer> {
     doc.switchToPage(i);
     doc.page.margins.bottom = 0; // footer sits inside the bottom margin; avoid auto page-break
     const fy = doc.page.height - 28;
-    doc.font("he").fontSize(8).fillColor("#666");
-    drawVisualLine(doc, `כל הזכויות שמורות לאריאל בן עמי · עמוד ${i + 1} מתוך ${range.count}`, L, fy, W, "center");
+    doc.fillColor("#666");
+    drawLine(doc, `כל הזכויות שמורות לאריאל בן עמי · ${i + 1} / ${range.count}`, L, fy, W, "center", "rtl", false, 8);
   }
   doc.end();
   return done;

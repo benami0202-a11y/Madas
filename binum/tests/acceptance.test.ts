@@ -11,6 +11,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient, userClient } from "../scripts/lib";
 
 const run = Date.now().toString(36);
+const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
 const PW = "Test-Pass-" + run;
 const admin = adminClient();
 
@@ -247,9 +248,12 @@ test("4. קליטה, תקלה, מסמך ובדיקה נשמרים וזמינים
   const rpath = `${A}/${run}-repair.jpg`;
   await mgrA.storage.from("docs").upload(rpath, new Blob(["img"]), { contentType: "image/jpeg" });
   await mgrA.from("documents").insert({ site_id: A, unit_id: unit, fault_id: fId, kind: "repair", storage_path: rpath, file_name: "repair.jpg", uploaded_by: uidA });
-  assert.equal((await inspA.rpc("approve_return_to_service", { p_fault: fId, p_notes: "הוחלפה רצועה" })).error, null);
-  ({ data: v } = await mgrA2.from("v_units").select("available").eq("id", unit).single());
+  assert.ok((await inspA.rpc("approve_return_to_service", { p_fault: fId, p_notes: "הוחלפה רצועה" })).error, "returned without a repair date");
+  assert.ok((await inspA.rpc("approve_return_to_service", { p_fault: fId, p_notes: "הוחלפה רצועה", p_repaired_at: "2020-01-01" })).error, "repair date before the fault was accepted");
+  assert.equal((await inspA.rpc("approve_return_to_service", { p_fault: fId, p_notes: "הוחלפה רצועה", p_repaired_at: today })).error, null);
+  ({ data: v } = await mgrA2.from("v_units").select("available, last_repair_at").eq("id", unit).single());
   assert.equal(v!.available, true);
+  assert.equal(v!.last_repair_at, today);
 
   // failed inspection → unavailable + fault opened automatically
   await inspA.from("inspections").insert({ unit_id: unit, site_id: A, inspected_at: "2026-12-02", result: "fail", inspector_name: "בודק", recorded_by: uidI, notes: "אבזם פגום" });
@@ -271,4 +275,52 @@ test("5. קטלוג: הצעת אתר נראית רק באתר שלה עד איש
   assert.ok(approvedDirect.error, "site published to whole company without approval");
   await admin.from("equipment_types").update({ status: "approved" }).eq("id", p!.id);
   assert.equal((await mgrB.from("equipment_types").select("id").eq("id", p!.id)).data!.length, 1);
+});
+
+// -------------------------------------------------------------------------
+test("6. בדיקה שוטפת: נבדק / לא נבדק / לא תקין, תאריך אחרון, והרשאות", async () => {
+  const u1 = await receiveUnit(mgrA, A, 44), u2 = await receiveUnit(mgrA, A, 44), u3 = await receiveUnit(mgrA, A, 44);
+  const before = await mgrA.from("v_units").select("routine_status").eq("id", u1).single();
+  assert.equal(before.data!.routine_status, "never", "never-checked unit not shown as never");
+
+  const uidA = (await mgrA.auth.getUser()).data.user!.id;
+  const uidB = (await mgrB.auth.getUser()).data.user!.id;
+  // another site's manager cannot start or see a check here
+  assert.ok((await mgrB.from("site_checks").insert({ site_id: A, checked_by: uidB })).error, "foreign manager started a check");
+
+  const { data: c, error: ce } = await mgrA.from("site_checks").insert({ site_id: A, checked_by: uidA, checked_by_name: "מנהל א" }).select().single();
+  assert.equal(ce, null, ce?.message);
+  const t44 = type(44);
+  assert.equal((await mgrA.from("site_check_items").insert([
+    { check_id: c!.id, unit_id: u1, equipment_type_id: t44, result: "ok", note: "" },
+    { check_id: c!.id, unit_id: u2, equipment_type_id: t44, result: "not_ok", note: "סדק" },
+    { check_id: c!.id, unit_id: u3, equipment_type_id: t44, result: null, note: "" },
+  ])).error, null);
+  // a unit of another site cannot be added to this check
+  const foreign = await receiveUnit(mgrB, B, 44);
+  assert.ok((await mgrA.from("site_check_items").insert({ check_id: c!.id, unit_id: foreign, equipment_type_id: t44, result: "ok" })).error, "foreign unit added");
+  assert.ok((await mgrB.from("site_checks").select("id").eq("id", c!.id)).data?.length === 0, "foreign manager sees the check");
+
+  const { data: faults, error: se } = await mgrA.rpc("submit_site_check", { p_check: c!.id, p_checked_by_name: "מנהל א" });
+  assert.equal(se, null, se?.message);
+  assert.equal(faults, 1);
+  const { data: vs } = await mgrA2.from("v_units").select("id, routine_status, last_check_at, last_check_result, last_check_by, available").in("id", [u1, u2, u3]);
+  const by = (id: string) => vs!.find((x) => x.id === id)!;
+  assert.equal(by(u1).routine_status, "checked");
+  assert.equal(by(u1).last_check_by, "מנהל א");
+  assert.ok(by(u1).last_check_at);
+  assert.equal(by(u2).last_check_result, "not_ok");
+  assert.equal(by(u2).available, false, "not-OK unit still available");
+  assert.equal(by(u3).routine_status, "never", "unmarked unit shown as checked");
+
+  // submitted checks are history: no edits, no deletes, no second submit
+  assert.equal((await mgrA.from("site_check_items").update({ result: "ok" }).eq("check_id", c!.id).select()).data?.length ?? 0, 0);
+  assert.equal((await mgrA.from("site_checks").delete().eq("id", c!.id).select()).data?.length ?? 0, 0);
+  assert.ok((await mgrA.rpc("submit_site_check", { p_check: c!.id, p_checked_by_name: "x" })).error);
+
+  // repair date is recorded on the fault
+  const { data: f } = await mgrA.from("faults").select("id").eq("unit_id", u2).eq("status", "open").single();
+  assert.equal((await mgrA.rpc("update_fault", { p_fault: f!.id, p_status: "repaired", p_responsible: "", p_repair_notes: "הוחלף", p_repaired_at: today })).error, null);
+  const { data: f2 } = await mgrA2.from("faults").select("repaired_at").eq("id", f!.id).single();
+  assert.equal(f2!.repaired_at, today);
 });

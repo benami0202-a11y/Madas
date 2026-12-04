@@ -66,114 +66,114 @@ export default async function UnitPage({ params, searchParams }: { params: Promi
               <TypeImage url={type?.image_path ? typeImg.get(type.image_path) : undefined} sourceUrl={type?.image_source_url} alt={typeLabel} size={110} illustration={type?.image_is_illustration} />
               <figure className="flex flex-col items-center">
                 {u.photo_path && photo.get(u.photo_path)
-                  ? <a href={photo.get(u.photo_path)} target="_blank" rel="noopener"><img src={photo.get(u.photo_path)} alt="תמונה מהשטח" className="h-[110px] w-[110px] object-cover rounded-lg border" /></a>
-                  : <div className="h-[110px] w-[110px] rounded-lg border border-dashed border-slate-300 text-xs text-slate-500 flex items-center justify-center text-center p-1">אין תמונה מהשטח</div>}
-                <figcaption className="text-[10px] text-slate-400 mt-0.5">תמונה מהשטח</figcaption>
+                  ? <a href={photo.get(u.photo_path)} target="_blank" rel="noopener"><img src={photo.get(u.photo_path)} alt={t("תמונה מהשטח")} className="h-[110px] w-[110px] object-cover rounded-lg border" /></a>
+                  : <div className="h-[110px] w-[110px] rounded-lg border border-dashed border-slate-300 text-xs text-slate-500 flex items-center justify-center text-center p-1">{t("אין תמונה מהשטח")}</div>}
+                <figcaption className="text-[10px] text-slate-400 mt-0.5">{t("תמונה מהשטח")}</figcaption>
               </figure>
             </div>
             <div className="flex-1 min-w-56 space-y-2">
               <div className="flex flex-wrap gap-2">
                 <StatusBadge map={LIFECYCLE} value={u.lifecycle} />
                 <StatusBadge map={CONDITION} value={u.condition} />
-                {active && (u.available ? <Badge tone="green">זמין לשימוש</Badge> : <Badge tone="red">לא זמין לשימוש</Badge>)}
+                {active && (u.available ? <Badge tone="green">{t("זמין לשימוש")}</Badge> : <Badge tone="red">{t("לא זמין לשימוש")}</Badge>)}
               </div>
               <div className="flex flex-wrap gap-2 items-center"><span className="text-sm text-slate-600">{t("סטטוס בדיקה")}:</span><StatusBadge map={INSPECTION_STATUS} value={u.inspection_status} /></div>
               {active && <div className="flex flex-wrap gap-2 items-center"><span className="text-sm text-slate-600">{t("בדיקה שוטפת")}:</span><StatusBadge map={ROUTINE_STATUS} value={u.routine_status} /></div>}
-              {certMissing && <Badge tone="orange">חסרה תעודת בדיקה לבדיקה האחרונה</Badge>}
+              {certMissing && <Badge tone="orange">{t("חסרה תעודת בדיקה לבדיקה האחרונה")}</Badge>}
             </div>
           </div>
           <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 mt-4 text-sm">
             {[
-              ["אתר", site?.name ?? "—"], ["מיקום", u.location || "—"], ["בעלות", `${t(OWNERSHIP[u.ownership])}${u.owner_name ? ` · ${u.owner_name}` : ""}`],
-              ["דגם", u.model || "—"], ["מספר סידורי", u.serial_number || "—"], ["תאריך קבלה", fmtDate(u.received_at)],
-              ["בדיקה אחרונה", u.last_inspected_at ? `${fmtDate(u.last_inspected_at)} · ${t(RESULT[u.last_result!]?.label ?? "")}` : t("אין תיעוד")],
-              ["בודק אחרון", u.last_inspector_name ? `${u.last_inspector_name}${u.last_inspector_role ? ` (${u.last_inspector_role})` : ""}` : "—"],
-              ["בדיקה הבאה", u.next_due ? fmtDate(u.next_due) : t("לא הוגדר")],
-              ["בדיקה שוטפת אחרונה", u.last_check_at ? `${fmtDate(u.last_check_at)} · ${t(CHECK_RESULT[u.last_check_result ?? ""]?.label ?? "לא נבדק")}${u.last_check_by ? ` · ${u.last_check_by}` : ""}` : t("לא נבדק מעולם")],
-              ["תיקון אחרון", u.last_repair_at ? fmtDate(u.last_repair_at) : "—"],
-              ["דרישת בדיקה (מדיניות)", t(INSPECTION_REQ[u.inspection_required])],
-              ["כלל בדיקה", rule ? `${rule.interval_days ? t("כל {n} ימים", { n: rule.interval_days }) : t("ללא תדירות")}${rule.verified_at ? ` · ${t("אומת")} ${fmtDate(rule.verified_at)}` : ` · ${t("לא אומת")}`}` : t("לא הוגדר")],
-              ["הערות", u.notes || "—"],
+              [t("אתר"), site?.name ?? "—"], [t("מיקום"), u.location || "—"], [t("בעלות"), `${t(OWNERSHIP[u.ownership])}${u.owner_name ? ` · ${u.owner_name}` : ""}`],
+              [t("דגם"), u.model || "—"], [t("מספר סידורי"), u.serial_number || "—"], [t("תאריך קבלה"), fmtDate(u.received_at)],
+              [t("בדיקה אחרונה"), u.last_inspected_at ? `${fmtDate(u.last_inspected_at)} · ${t(RESULT[u.last_result!]?.label ?? "")}` : t("אין תיעוד")],
+              [t("בודק אחרון"), u.last_inspector_name ? `${u.last_inspector_name}${u.last_inspector_role ? ` (${u.last_inspector_role})` : ""}` : "—"],
+              [t("בדיקה הבאה"), u.next_due ? fmtDate(u.next_due) : t("לא הוגדר")],
+              [t("בדיקה שוטפת אחרונה"), u.last_check_at ? `${fmtDate(u.last_check_at)} · ${t(CHECK_RESULT[u.last_check_result ?? ""]?.label ?? t("לא נבדק"))}${u.last_check_by ? ` · ${u.last_check_by}` : ""}` : t("לא נבדק מעולם")],
+              [t("תיקון אחרון"), u.last_repair_at ? fmtDate(u.last_repair_at) : "—"],
+              [t("דרישת בדיקה (מדיניות)"), t(INSPECTION_REQ[u.inspection_required])],
+              [t("כלל בדיקה"), rule ? `${rule.interval_days ? t("כל {n} ימים", { n: rule.interval_days }) : t("ללא תדירות")}${rule.verified_at ? ` · ${t("אומת")} ${fmtDate(rule.verified_at)}` : ` · ${t("לא אומת")}`}` : t("לא הוגדר")],
+              [t("הערות"), u.notes || "—"],
             ].map(([k, v]) => <div key={k}><dt className="text-slate-500">{t(k)}</dt><dd className="font-medium">{v}</dd></div>)}
           </dl>
-          {rule?.source && <p className="text-xs text-slate-500 mt-2">מקור הכלל: {rule.source}</p>}
+          {rule?.source && <p className="text-xs text-slate-500 mt-2">{t("מקור הכלל:")} {rule.source}</p>}
         </section>
 
         <section className="space-y-3">
           {active && (perms.canEdit || perms.canInspect) && (
             <details className="card p-4" open={false}>
-              <summary className="font-bold cursor-pointer">🔧 דיווח תקלה</summary>
+              <summary className="font-bold cursor-pointer">{t("🔧 דיווח תקלה")}</summary>
               <form action={reportFault} className="space-y-2 mt-3">
                 <input type="hidden" name="unit_id" value={u.id} />
-                <div><label className="label">תאריך</label><input className="input" type="date" name="reported_at" defaultValue={todayIL()} /></div>
-                <div><label className="label">תיאור התקלה</label><textarea className="input" name="description" required rows={2} /></div>
-                <div><label className="label">אחראי לטיפול</label><input className="input" name="responsible" /></div>
-                <div><label className="label">תמונה</label><input className="input" type="file" name="photo" accept="image/*" capture="environment" /></div>
-                <button className="btn-danger w-full">דיווח. הפריט יסומן כלא זמין</button>
+                <div><label className="label">{t("תאריך")}</label><input className="input" type="date" name="reported_at" defaultValue={todayIL()} /></div>
+                <div><label className="label">{t("תיאור התקלה")}</label><textarea className="input" name="description" required rows={2} /></div>
+                <div><label className="label">{t("אחראי לטיפול")}</label><input className="input" name="responsible" /></div>
+                <div><label className="label">{t("תמונה")}</label><input className="input" type="file" name="photo" accept="image/*" capture="environment" /></div>
+                <button className="btn-danger w-full">{t("דיווח. הפריט יסומן כלא זמין")}</button>
               </form>
             </details>
           )}
           {active && perms.canInspect && (
             <details className="card p-4">
-              <summary className="font-bold cursor-pointer">✅ תיעוד בדיקה</summary>
+              <summary className="font-bold cursor-pointer">{t("✅ תיעוד בדיקה")}</summary>
               <form action={addInspection} className="space-y-2 mt-3">
                 <input type="hidden" name="unit_id" value={u.id} />
                 <div className="grid grid-cols-2 gap-2">
-                  <div><label className="label">תאריך בדיקה</label><input className="input" type="date" name="inspected_at" defaultValue={todayIL()} required /></div>
-                  <div><label className="label">תוצאה</label><select className="input" name="result" required defaultValue=""><option value="" disabled>בחירה</option><option value="pass">תקין</option><option value="fail">לא תקין</option></select></div>
+                  <div><label className="label">{t("תאריך בדיקה")}</label><input className="input" type="date" name="inspected_at" defaultValue={todayIL()} required /></div>
+                  <div><label className="label">{t("תוצאה")}</label><select className="input" name="result" required defaultValue=""><option value="" disabled>{t("בחירה")}</option><option value="pass">{t("תקין")}</option><option value="fail">{t("לא תקין")}</option></select></div>
                 </div>
-                <div><label className="label">שם הבודק</label><input className="input" name="inspector_name" defaultValue={ctx.profile.full_name} required /></div>
-                <div><label className="label">תפקיד / הסמכה</label><input className="input" name="inspector_role" defaultValue={ctx.profile.job_title} /></div>
-                <div><label className="label">מועד בדיקה הבא (אם נקבע)</label><input className="input" type="date" name="next_due" /></div>
-                <div><label className="label">הערות</label><textarea className="input" name="notes" rows={2} /></div>
-                <div><label className="label">תעודת בדיקה / תמונה</label><input className="input" type="file" name="certificate" accept="image/*,application/pdf" /></div>
-                <button className="btn-primary w-full">שמירת בדיקה</button>
+                <div><label className="label">{t("שם הבודק")}</label><input className="input" name="inspector_name" defaultValue={ctx.profile.full_name} required /></div>
+                <div><label className="label">{t("תפקיד / הסמכה")}</label><input className="input" name="inspector_role" defaultValue={ctx.profile.job_title} /></div>
+                <div><label className="label">{t("מועד בדיקה הבא (אם נקבע)")}</label><input className="input" type="date" name="next_due" /></div>
+                <div><label className="label">{t("הערות")}</label><textarea className="input" name="notes" rows={2} /></div>
+                <div><label className="label">{t("תעודת בדיקה / תמונה")}</label><input className="input" type="file" name="certificate" accept="image/*,application/pdf" /></div>
+                <button className="btn-primary w-full">{t("שמירת בדיקה")}</button>
               </form>
             </details>
           )}
           {(perms.canEdit || perms.canInspect) && active && (
             <details className="card p-4">
-              <summary className="font-bold cursor-pointer">📎 העלאת מסמך / תמונה</summary>
+              <summary className="font-bold cursor-pointer">{t("📎 העלאת מסמך / תמונה")}</summary>
               <form action={uploadDocument} className="space-y-2 mt-3">
                 <input type="hidden" name="unit_id" value={u.id} />
                 <select className="input" name="kind">{Object.entries(DOC_KIND).map(([k, v]) => <option key={k} value={k}>{t(v)}</option>)}</select>
-                <select className="input" name="fault_id" defaultValue=""><option value="">לא משויך לתקלה</option>{faults?.filter((f) => f.status !== "closed").map((f) => <option key={f.id} value={f.id}>תקלה מ־{fmtDate(f.reported_at)}: {f.description.slice(0, 30)}</option>)}</select>
+                <select className="input" name="fault_id" defaultValue=""><option value="">{t("לא משויך לתקלה")}</option>{faults?.filter((f) => f.status !== "closed").map((f) => <option key={f.id} value={f.id}>{t("תקלה מ־")}{fmtDate(f.reported_at)}: {f.description.slice(0, 30)}</option>)}</select>
                 <input className="input" type="file" name="file" required accept="image/*,application/pdf" />
-                <button className="btn-secondary w-full">העלאה</button>
+                <button className="btn-secondary w-full">{t("העלאה")}</button>
               </form>
               {perms.canEdit && (
                 <form action={setUnitPhoto} className="space-y-2 mt-3 border-t pt-3">
                   <input type="hidden" name="unit_id" value={u.id} />
-                  <label className="label">החלפת תמונה מהשטח</label>
+                  <label className="label">{t("החלפת תמונה מהשטח")}</label>
                   <input className="input" type="file" name="photo" required accept="image/*" capture="environment" />
-                  <button className="btn-secondary w-full">שמירת תמונה</button>
+                  <button className="btn-secondary w-full">{t("שמירת תמונה")}</button>
                 </form>
               )}
             </details>
           )}
           {perms.canEdit && active && (
             <details className="card p-4">
-              <summary className="font-bold cursor-pointer">✏️ עריכת פרטים</summary>
+              <summary className="font-bold cursor-pointer">{t("✏️ עריכת פרטים")}</summary>
               <form action={editUnit} className="space-y-2 mt-3">
                 <input type="hidden" name="unit_id" value={u.id} />
-                <div><label className="label">מיקום</label><input className="input" name="location" defaultValue={u.location} /></div>
+                <div><label className="label">{t("מיקום")}</label><input className="input" name="location" defaultValue={u.location} /></div>
                 <div className="grid grid-cols-2 gap-2">
-                  <div><label className="label">בעלות</label><select className="input" name="ownership" defaultValue={u.ownership}><option value="binum">בינום</option><option value="contractor">קבלן</option><option value="rental">שכירות</option></select></div>
-                  <div><label className="label">שם בעלים</label><input className="input" name="owner_name" defaultValue={u.owner_name} /></div>
-                  <div><label className="label">דגם</label><input className="input" name="model" defaultValue={u.model} /></div>
-                  <div><label className="label">מס׳ סידורי</label><input className="input" name="serial_number" defaultValue={u.serial_number} dir="ltr" /></div>
-                  <div><label className="label">תאריך קבלה</label><input className="input" type="date" name="received_at" defaultValue={u.received_at ?? ""} /></div>
-                  <div><label className="label">מועד בדיקה הבא (ידני)</label><input className="input" type="date" name="next_inspection_override" defaultValue={u.next_inspection_override ?? ""} /></div>
+                  <div><label className="label">{t("בעלות")}</label><select className="input" name="ownership" defaultValue={u.ownership}><option value="binum">{t("בינום")}</option><option value="contractor">{t("קבלן")}</option><option value="rental">{t("שכירות")}</option></select></div>
+                  <div><label className="label">{t("שם בעלים")}</label><input className="input" name="owner_name" defaultValue={u.owner_name} /></div>
+                  <div><label className="label">{t("דגם")}</label><input className="input" name="model" defaultValue={u.model} /></div>
+                  <div><label className="label">{t("מס׳ סידורי")}</label><input className="input" name="serial_number" defaultValue={u.serial_number} dir="ltr" /></div>
+                  <div><label className="label">{t("תאריך קבלה")}</label><input className="input" type="date" name="received_at" defaultValue={u.received_at ?? ""} /></div>
+                  <div><label className="label">{t("מועד בדיקה הבא (ידני)")}</label><input className="input" type="date" name="next_inspection_override" defaultValue={u.next_inspection_override ?? ""} /></div>
                 </div>
-                <div><label className="label">הערות</label><textarea className="input" name="notes" defaultValue={u.notes} rows={2} /></div>
-                <button className="btn-secondary w-full">שמירה</button>
+                <div><label className="label">{t("הערות")}</label><textarea className="input" name="notes" defaultValue={u.notes} rows={2} /></div>
+                <button className="btn-secondary w-full">{t("שמירה")}</button>
               </form>
               <form action={retireUnit} className="space-y-2 mt-4 border-t pt-3">
                 <input type="hidden" name="unit_id" value={u.id} />
-                <div className="font-semibold text-sm">הוצאה מהמלאי הפעיל (ההיסטוריה נשמרת)</div>
-                <select className="input" name="lifecycle"><option value="disposed">גריעה / השבתה</option><option value="lost">אבד / לא נמצא</option></select>
-                <input className="input" name="reason" required placeholder="סיבה (חובה)" />
-                <button className="btn-secondary w-full text-red-700">הוצאה מהמלאי</button>
+                <div className="font-semibold text-sm">{t("הוצאה מהמלאי הפעיל (ההיסטוריה נשמרת)")}</div>
+                <select className="input" name="lifecycle"><option value="disposed">{t("גריעה / השבתה")}</option><option value="lost">{t("אבד / לא נמצא")}</option></select>
+                <input className="input" name="reason" required placeholder={t("סיבה (חובה)")} />
+                <button className="btn-secondary w-full text-red-700">{t("הוצאה מהמלאי")}</button>
               </form>
             </details>
           )}
@@ -181,33 +181,33 @@ export default async function UnitPage({ params, searchParams }: { params: Promi
       </div>
 
       <section className="card p-4 mt-4">
-        <h2 className="font-bold text-lg mb-2">תקלות</h2>
-        {!faults?.length ? <Empty>אין תקלות מתועדות.</Empty> : (
+        <h2 className="font-bold text-lg mb-2">{t("תקלות")}</h2>
+        {!faults?.length ? <Empty>{t("אין תקלות מתועדות.")}</Empty> : (
           <ul className="space-y-3">
             {faults.map((f) => (
               <li key={f.id} className="border border-slate-200 rounded-xl p-3">
                 <div className="flex flex-wrap justify-between gap-2"><div className="font-semibold">{fmtDate(f.reported_at)} · {f.description}</div><StatusBadge map={FAULT_STATUS} value={f.status} /></div>
-                <div className="text-sm text-slate-600">אחראי: {f.responsible || "—"}{f.repair_notes && ` · ${t("תיקון")}: ${f.repair_notes}`}{f.repaired_at && ` · ${t("תאריך תיקון")}: ${fmtDate(f.repaired_at)}`}{f.closed_at && ` · נסגרה ${fmtDateTime(f.closed_at)}`}</div>
+                <div className="text-sm text-slate-600">{t("אחראי:")} {f.responsible || "—"}{f.repair_notes && ` · ${t("תיקון")}: ${f.repair_notes}`}{f.repaired_at && ` · ${t("תאריך תיקון")}: ${fmtDate(f.repaired_at)}`}{f.closed_at && ` · ${t("נסגרה")} ${fmtDateTime(f.closed_at)}`}</div>
                 <div className="flex flex-col gap-1 mt-1">{docsByFault.get(f.id)?.map((d) => docLink(d))}</div>
                 {f.status !== "closed" && perms.canEdit && (
                   <form action={updateFault} className="mt-2 grid gap-2 sm:grid-cols-5">
                     <input type="hidden" name="unit_id" value={u.id} /><input type="hidden" name="fault_id" value={f.id} />
-                    <select className="input" name="status" defaultValue={f.status}><option value="open">פתוחה</option><option value="in_progress">בטיפול</option><option value="repaired">תוקן, ממתין לאישור</option></select>
-                    <input className="input" name="responsible" defaultValue={f.responsible} placeholder="אחראי" />
-                    <input className="input" name="repair_notes" defaultValue={f.repair_notes} placeholder="תיעוד התיקון" />
-                    <input className="input" type="date" name="repaired_at" defaultValue={f.repaired_at ?? ""} title="תאריך תיקון" aria-label="תאריך תיקון" />
-                    <button className="btn-secondary">עדכון</button>
+                    <select className="input" name="status" defaultValue={f.status}><option value="open">{t("פתוחה")}</option><option value="in_progress">{t("בטיפול")}</option><option value="repaired">{t("תוקן, ממתין לאישור")}</option></select>
+                    <input className="input" name="responsible" defaultValue={f.responsible} placeholder={t("אחראי")} />
+                    <input className="input" name="repair_notes" defaultValue={f.repair_notes} placeholder={t("תיעוד התיקון")} />
+                    <input className="input" type="date" name="repaired_at" defaultValue={f.repaired_at ?? ""} title={t("תאריך תיקון")} aria-label={t("תאריך תיקון")} />
+                    <button className="btn-secondary">{t("עדכון")}</button>
                   </form>
                 )}
                 {f.status !== "closed" && perms.canApproveReturn && (
                   <form action={returnToService} className="mt-2 flex flex-wrap gap-2">
                     <input type="hidden" name="unit_id" value={u.id} /><input type="hidden" name="fault_id" value={f.id} />
-                    <input className="input flex-1 min-w-48" name="notes" placeholder="אישור ותיעוד התיקון" required />
-                    <label className="flex items-center gap-1 text-sm">תאריך תיקון <input className="input !w-auto" type="date" name="repaired_at" defaultValue={f.repaired_at ?? todayIL()} required /></label>
-                    <button className="btn-primary">אישור החזרה לשימוש</button>
+                    <input className="input flex-1 min-w-48" name="notes" placeholder={t("אישור ותיעוד התיקון")} required />
+                    <label className="flex items-center gap-1 text-sm">{t("תאריך תיקון")} <input className="input !w-auto" type="date" name="repaired_at" defaultValue={f.repaired_at ?? todayIL()} required /></label>
+                    <button className="btn-primary">{t("אישור החזרה לשימוש")}</button>
                   </form>
                 )}
-                {f.status !== "closed" && <p className="text-xs text-slate-500 mt-1">החזרה לשימוש מחייבת תאריך תיקון, תיעוד תיקון, מסמך או תמונה מצורפים לתקלה, ואישור של בעל הרשאה.</p>}
+                {f.status !== "closed" && <p className="text-xs text-slate-500 mt-1">{t("החזרה לשימוש מחייבת תאריך תיקון, תיעוד תיקון, מסמך או תמונה מצורפים לתקלה, ואישור של בעל הרשאה.")}</p>}
               </li>
             ))}
           </ul>
@@ -215,11 +215,11 @@ export default async function UnitPage({ params, searchParams }: { params: Promi
       </section>
 
       <section className="card p-4 mt-4">
-        <h2 className="font-bold text-lg mb-2">היסטוריית בדיקות שוטפות</h2>
-        {!routineRows.length ? <Empty>הפריט לא נבדק עדיין בבדיקה שוטפת.</Empty> : (
+        <h2 className="font-bold text-lg mb-2">{t("היסטוריית בדיקות שוטפות")}</h2>
+        {!routineRows.length ? <Empty>{t("הפריט לא נבדק עדיין בבדיקה שוטפת.")}</Empty> : (
           <div className="overflow-x-auto">
             <table className="table">
-              <thead><tr><th>תאריך</th><th>תוצאה</th><th>בודק</th><th>הערות</th></tr></thead>
+              <thead><tr><th>{t("תאריך")}</th><th>{t("תוצאה")}</th><th>{t("בודק")}</th><th>{t("הערות")}</th></tr></thead>
               <tbody>
                 {routineRows.map((r) => (
                   <tr key={r.id}>
@@ -235,17 +235,17 @@ export default async function UnitPage({ params, searchParams }: { params: Promi
       </section>
 
       <section className="card p-4 mt-4">
-        <h2 className="font-bold text-lg mb-2">היסטוריית בדיקות</h2>
-        {!inspections?.length ? <Empty>אין בדיקות מתועדות. הפריט לא מוצג כתקין.</Empty> : (
+        <h2 className="font-bold text-lg mb-2">{t("היסטוריית בדיקות")}</h2>
+        {!inspections?.length ? <Empty>{t("אין בדיקות מתועדות. הפריט לא מוצג כתקין.")}</Empty> : (
           <div className="overflow-x-auto">
             <table className="table">
-              <thead><tr><th>תאריך</th><th>תוצאה</th><th>בודק</th><th>תפקיד</th><th>בדיקה הבאה</th><th>הערות</th><th>מסמכים</th></tr></thead>
+              <thead><tr><th>{t("תאריך")}</th><th>{t("תוצאה")}</th><th>{t("בודק")}</th><th>{t("תפקיד")}</th><th>{t("בדיקה הבאה")}</th><th>{t("הערות")}</th><th>{t("מסמכים")}</th></tr></thead>
               <tbody>
                 {inspections.map((i) => (
                   <tr key={i.id}>
                     <td>{fmtDate(i.inspected_at)}</td><td><StatusBadge map={RESULT} value={i.result} /></td><td>{i.inspector_name}</td><td>{i.inspector_role || "—"}</td>
                     <td>{fmtDate(i.next_due)}</td><td>{i.notes || "—"}</td>
-                    <td>{docsByInspection.get(i.id)?.map((d) => docLink(d)) ?? <span className="text-slate-400">אין</span>}</td>
+                    <td>{docsByInspection.get(i.id)?.map((d) => docLink(d)) ?? <span className="text-slate-400">{t("אין")}</span>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -256,15 +256,15 @@ export default async function UnitPage({ params, searchParams }: { params: Promi
 
       <div className="grid gap-4 lg:grid-cols-2 mt-4">
         <section className="card p-4">
-          <h2 className="font-bold text-lg mb-2">מסמכים ותמונות</h2>
-          {!docs?.length ? <Empty>אין מסמכים.</Empty> : <ul className="space-y-1">{docs.map((d) => <li key={d.id}>docLink(d) <span className="text-xs text-slate-500">{fmtDateTime(d.uploaded_at)}</span></li>)}</ul>}
+          <h2 className="font-bold text-lg mb-2">{t("מסמכים ותמונות")}</h2>
+          {!docs?.length ? <Empty>{t("אין מסמכים.")}</Empty> : <ul className="space-y-1">{docs.map((d) => <li key={d.id}>docLink(d) <span className="text-xs text-slate-500">{fmtDateTime(d.uploaded_at)}</span></li>)}</ul>}
         </section>
         <section className="card p-4">
-          <h2 className="font-bold text-lg mb-2">יומן פעולות ושיוך</h2>
+          <h2 className="font-bold text-lg mb-2">{t("יומן פעולות ושיוך")}</h2>
           <ul className="space-y-1 text-sm">
-            {events?.map((e) => <li key={e.id}><span className="text-slate-500">{fmtDateTime(e.at)}</span> · {t(EVENT[e.event] ?? e.event)}{e.details?.reason ? ` · ${e.details.reason}` : ""}{e.details?.source ? ` · מקור: ${e.details.source}` : ""}</li>)}
+            {events?.map((e) => <li key={e.id}><span className="text-slate-500">{fmtDateTime(e.at)}</span> · {t(EVENT[e.event] ?? e.event)}{e.details?.reason ? ` · ${e.details.reason}` : ""}{e.details?.source ? ` · ${t("מקור")}: ${e.details.source}` : ""}</li>)}
           </ul>
-          <Link href={`/reports?site=${u.site_id}`} className="link text-sm mt-2 inline-block">יומן העברות מלא בדוחות</Link>
+          <Link href={`/reports?site=${u.site_id}`} className="link text-sm mt-2 inline-block">{t("יומן העברות מלא בדוחות")}</Link>
         </section>
       </div>
     </>

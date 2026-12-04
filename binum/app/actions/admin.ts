@@ -26,6 +26,7 @@ export async function saveType(fd: FormData) {
     tracking: str(fd, "tracking"), inspection_required: str(fd, "inspection_required"),
     image_source_url: str(fd, "image_source_url") || null, active: yes(fd, "active"),
     image_is_illustration: yes(fd, "image_is_illustration"),
+    name_i18n: Object.fromEntries((["en", "ar", "ru"] as const).map((l) => [l, str(fd, `name_${l}`)]).filter(([, v]) => v)),
   };
   if (image_path) row.image_path = image_path;
   if (yes(fd, "remove_image")) row.image_path = null;
@@ -130,6 +131,7 @@ export async function saveSettings(fd: FormData) {
   const { error } = await supabase.from("settings").upsert([
     { key: "return_requires_pass_inspection", value: yes(fd, "return_requires_pass_inspection") },
     { key: "count_overdue_days", value: int(fd, "count_overdue_days") ?? 30 },
+    { key: "routine_check_days", value: Math.min(365, Math.max(1, int(fd, "routine_check_days") ?? 7)) },
   ]);
   failIf(error, "/admin");
   back("/admin", "ok", "ההגדרות נשמרו");

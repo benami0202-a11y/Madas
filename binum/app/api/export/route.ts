@@ -5,6 +5,7 @@ import { filtersFrom } from "@/lib/metrics";
 import { REPORTS, buildReport } from "@/lib/reports";
 import { toPdf, toXlsx } from "@/lib/export";
 import { todayIL } from "@/lib/format";
+import { getLocale } from "@/lib/i18n/server";
 
 /**
  * Export endpoint. Two layers: (1) explicit check here — company-wide reports need the
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
   const supabase = await createClient();
   const { data: sites } = await supabase.from("sites").select("id, name, code");
   if (f.site && !sites?.some((s) => s.id === f.site)) return NextResponse.json({ error: "אין הרשאה לאתר זה" }, { status: 403 });
-  const report = await buildReport(supabase, kind, f, new Map((sites ?? []).map((s) => [s.id, s.name])));
+  const report = await buildReport(supabase, kind, f, new Map((sites ?? []).map((s) => [s.id, s.name])), await getLocale());
   const code = f.site ? sites!.find((s) => s.id === f.site)!.code : "all";
   const filename = `binum-${kind}-${code}-${todayIL()}.${format}`;
   const body = format === "xlsx" ? await toXlsx(report) : await toPdf(report);

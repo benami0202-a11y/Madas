@@ -172,15 +172,18 @@ export function CheckForm({ checkId, siteId, groups, defaultName, checkDate, ini
       </ul>
 
       <div className="fixed inset-x-0 bottom-8 z-20 px-3">
-        <div className="mx-auto max-w-3xl rounded-2xl bg-white/95 backdrop-blur shadow-xl border border-slate-200 p-3 flex flex-wrap items-center gap-3">
-          <div className="flex gap-3 text-sm">
-            <span className="text-emerald-700 font-semibold">✓ {ok}</span>
-            <span className="text-rose-700 font-semibold">✕ {bad}</span>
-            <span className="text-slate-500">{t("לא נבדק")}: {todo}</span>
+        <div className="mx-auto max-w-3xl rounded-2xl bg-white/95 backdrop-blur shadow-xl border border-slate-200 p-2.5">
+          <div className="flex items-center gap-2">
+            <div className="flex gap-2.5 text-sm tabular-nums">
+              <span className="text-emerald-700 font-semibold">✓ {ok}</span>
+              <span className="text-rose-700 font-semibold">✕ {bad}</span>
+              <span className="text-slate-500" title={t("לא נבדק")}>○ {todo}</span>
+            </div>
+            <div className="flex-1" />
+            <button type="button" className="btn-secondary btn-sm" onClick={save} disabled={pending}>{t("שמירת טיוטה")}</button>
+            <button type="button" className="btn-primary btn-sm" onClick={submit} disabled={pending}>{t("הגשת בדיקה")}</button>
           </div>
-          <div className="flex-1 text-xs text-slate-500">{pending ? t("שומר…") : error ? <span className="text-rose-600">{error}</span> : status}</div>
-          <button type="button" className="btn-secondary btn-sm" onClick={save} disabled={pending}>{t("שמירת טיוטה")}</button>
-          <button type="button" className="btn-primary" onClick={submit} disabled={pending}>{t("הגשת בדיקה")}</button>
+          {(pending || error || status) && <div className="text-xs text-slate-500 mt-1">{pending ? t("שומר…") : error ? <span className="text-rose-600">{error}</span> : status}</div>}
         </div>
       </div>
     </div>

@@ -15,6 +15,7 @@ export const METRICS: Record<string, string> = {
   gaps: "פערי מלאי בספירה האחרונה",
   in_transit: "ציוד בהעברה",
   missing_docs: "מסמכים חסרים",
+  routine: "לא נבדקו בבדיקה השוטפת",
 };
 
 export function filtersFrom(sp: Record<string, string | undefined>): Filters {
@@ -46,7 +47,7 @@ export async function loadUnits(supabase: SupabaseClient, f: Filters) {
 
 export async function loadBalances(supabase: SupabaseClient, f: Filters) {
   if (f.ownership || f.condition === "unavailable") return []; // quantity stock has no ownership/condition per item
-  let q = supabase.from("stock_balances").select("*, equipment_type:equipment_types(name, category_id, unit_label)").gt("quantity", 0);
+  let q = supabase.from("stock_balances").select("*, equipment_type:equipment_types(name, name_i18n, category_id, unit_label)").gt("quantity", 0);
   if (f.site) q = q.eq("site_id", f.site);
   if (f.type) q = q.eq("equipment_type_id", f.type);
   const { data } = await q.limit(20000);
@@ -72,7 +73,7 @@ export async function missingDocUnits(supabase: SupabaseClient, units: { last_in
 }
 
 export async function openFaults(supabase: SupabaseClient, f: Filters) {
-  let q = supabase.from("faults").select("*, unit:units(code, ownership, equipment_type_id, equipment_type:equipment_types(name, category_id))").neq("status", "closed").order("reported_at");
+  let q = supabase.from("faults").select("*, unit:units(code, ownership, equipment_type_id, equipment_type:equipment_types(name, name_i18n, category_id))").neq("status", "closed").order("reported_at");
   if (f.site) q = q.eq("site_id", f.site);
   if (f.from) q = q.gte("reported_at", f.from);
   if (f.to) q = q.lte("reported_at", f.to);
@@ -91,7 +92,7 @@ export async function latestCountGaps(supabase: SupabaseClient, f: Filters) {
   for (const c of counts ?? []) if (!latest.has(c.site_id)) latest.set(c.site_id, c);
   const ids = [...latest.values()].map((c) => c.id);
   if (!ids.length) return [];
-  const { data: lines } = await supabase.from("count_lines").select("*, equipment_type:equipment_types(name, category_id)").in("count_id", ids).not("counted_qty", "is", null);
+  const { data: lines } = await supabase.from("count_lines").select("*, equipment_type:equipment_types(name, name_i18n, category_id)").in("count_id", ids).not("counted_qty", "is", null);
   const byId = new Map([...latest.values()].map((c) => [c.id, c]));
   return (lines ?? [])
     .filter((l) => l.counted_qty !== l.system_qty_at_submit && !l.adjusted)
@@ -101,7 +102,7 @@ export async function latestCountGaps(supabase: SupabaseClient, f: Filters) {
 
 export async function inTransit(supabase: SupabaseClient, f: Filters) {
   const { data } = await supabase.from("transfers")
-    .select("*, lines:transfer_lines(quantity, unit_id, equipment_type_id, unit:units(code, ownership), equipment_type:equipment_types(name, category_id))")
+    .select("*, lines:transfer_lines(quantity, unit_id, equipment_type_id, unit:units(code, ownership), equipment_type:equipment_types(name, name_i18n, category_id))")
     .in("status", ["shipped", "in_transit"]).order("shipped_at");
   return (data ?? [])
     .filter((t) => !f.site || t.from_site_id === f.site || t.to_site_id === f.site)

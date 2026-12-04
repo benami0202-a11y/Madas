@@ -215,3 +215,47 @@ test("2. הנהלה רואה את שני האתרים; הדוח תואם למל�
   }
   await ctx.close();
 });
+
+test("שפות: עברית/ערבית מימין לשמאל, אנגלית/רוסית משמאל לימין; כותרת הזכויות נשארת", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1300, height: 900 } });
+  const page = await login(ctx, "manager.a.demo@example.com");
+  const expect = { he: ["rtl", "דוחות"], en: ["ltr", "Reports"], ar: ["rtl", "التقارير"], ru: ["ltr", "Отчёты"] } as const;
+  for (const [lang, [dir, word]] of Object.entries(expect)) {
+    await ctx.addCookies([{ name: "lang", value: lang, url: BASE }]);
+    await page.goto(`${BASE}/sites/${A}`);
+    assert.equal(await page.getAttribute("html", "dir"), dir, lang);
+    assert.equal(await page.getAttribute("html", "lang"), lang);
+    assert.ok((await page.locator("header").innerText()).includes(word), `${lang}: nav not translated`);
+    assert.ok((await page.locator("footer").innerText()).includes("כל הזכויות שמורות לאריאל בן עמי"));
+    await page.screenshot({ path: path.join(OUT, `site-${lang}.png`), fullPage: true });
+    const pdf = await page.request.get(`${BASE}/api/export?report=routine&format=pdf&site=${A}`);
+    assert.equal(pdf.status(), 200);
+    writeFileSync(path.join(OUT, `routine-${lang}.pdf`), Buffer.from(await pdf.body()));
+  }
+  await ctx.addCookies([{ name: "lang", value: "he", url: BASE }]);
+  await ctx.close();
+});
+
+test("בדיקה שוטפת בנייד: סימון תקין, הגשה, תאריך בדיקה אחרון מתעדכן; פריט שלא סומן נשאר ״לא נבדק״", async () => {
+  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  const page = await login(ctx, "manager.a.demo@example.com");
+  await page.goto(`${BASE}/sites/${A}/checks`);
+  await Promise.all([page.waitForURL(/\/checks\/[0-9a-f-]{36}/), page.click("button:has-text('בדיקה שוטפת חדשה')")]);
+  const checkId = page.url().split("/").pop()!;
+  const okButtons = page.locator("button[aria-pressed]:has-text('תקין')").filter({ hasNotText: "לא" });
+  const total = await okButtons.count();
+  assert.ok(total >= 2, "nothing to check");
+  await okButtons.first().click();
+  await page.screenshot({ path: path.join(OUT, "routine-check-mobile.png"), fullPage: true });
+  page.once("dialog", (d) => d.accept()); // "N items not marked — submit anyway?"
+  await page.click("button:has-text('הגשת בדיקה')");
+  await page.waitForSelector("text=הבדיקה הוגשה");
+  const { data: items } = await admin.from("site_check_items").select("unit_id, result").eq("check_id", checkId);
+  const okUnit = items!.find((i) => i.result === "ok" && i.unit_id);
+  assert.ok(okUnit, "OK mark was not saved");
+  const { data: v } = await admin.from("v_units").select("routine_status, last_check_at").eq("id", okUnit!.unit_id!).single();
+  assert.equal(v!.routine_status, "checked");
+  assert.ok(v!.last_check_at);
+  assert.equal(items!.filter((i) => i.result === "not_ok").length, 0);
+  await ctx.close();
+});
