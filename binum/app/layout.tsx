@@ -7,6 +7,10 @@ import { I18nProvider } from "@/lib/i18n/client";
 export const metadata: Metadata = {
   title: "בינום | מלאי ותקינות ציוד",
   description: "Binum — equipment inventory & safety checks",
+  applicationName: "בינום",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "בינום", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#133a82" };
