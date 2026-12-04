@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# בינום | מלאי ותקינות ציוד
 
-## Getting Started
+מערכת אינטרנט למלאי, ספירות, בדיקות תקינות, תקלות, מסמכים והעברות. מיועדת לכ־40 אתרי בנייה, ואפשר להוסיף אתרים.
+**Next.js 16 + Supabase** (Postgres, Auth, Storage, RLS). הממשק בעברית, מימין לשמאל ומותאם לנייד.
 
-First, run the development server:
+> המערכת מרכזת תיעוד לביקורות, למשל של משרד העבודה. היא **לא** מבטיחה עמידה בדרישות.
+> את כללי התדירות, ההסמכה והתעודות קובע ומאשר הגורם המקצועי בחברה, לכל סוג ציוד בנפרד (מסך ״כללי בדיקה״).
+
+## מה יש בתיקייה
+
+| נתיב | תוכן |
+|---|---|
+| `supabase/migrations/…_schema.sql` | סכמה, תהליכי עבודה (פונקציות), RLS על כל הטבלאות, מדיניות Storage, יומן שינויים |
+| `supabase/migrations/…_catalog.sql` | קטלוג התחלתי: 49 סוגי ציוד מה־PDF, כולל קישור למקור התמונה. ללא כמויות |
+| `catalog-images/` | 49 תמונות ההמחשה מה־PDF (`01.jpg`…`49.jpg`, לפי מספר הקטלוג) |
+| `scripts/import.ts` + `import-templates/` | ייבוא אתרים ומשתמשים מקובצי CSV |
+| `scripts/seed-demo.ts` | נתוני דמו: שני אתרים פיקטיביים, משתמשי `example.com` וציוד לדוגמה. **לפיתוח בלבד** |
+| `tests/acceptance.test.ts` | בדיקות הרשאות ועקביות מלאי מול Supabase אמיתי: REST, RPC ו־Storage |
+| `tests/e2e.test.ts` | בדיקות דפדפן מול האפליקציה הרצה: נייד, ייצוא, PDF וקישורים ישירים |
+
+## הרשאות (נאכפות במסד הנתונים)
+
+| תפקיד | מה מותר |
+|---|---|
+| מנהל אתר / פרויקט | רק האתרים ששויכו אליו: ספירה, קליטה, עריכת פרטים, תקלות, מסמכים, יזום העברה ואישור קבלה. אין לו גישה למלאי של אתרים אחרים, לסיכום החברה או לדוחות שלהם |
+| בודק / ממונה בטיחות | רק האתרים ששויכו אליו. תיעוד בדיקות ואישור החזרה לשימוש, לפי הדגלים שהארגון מסמן לכל שיוך |
+| הנהלה (הרשאה כלל־חברתית) | צפייה וייצוא בכל האתרים. ניתנת במפורש, למשל למנכ״ל, לבעלים ולמזכירה. עריכה רוחבית היא הרשאה נפרדת (`management_edit`) |
+| מנהל מערכת | אתרים, משתמשים, קטלוג, כללי בדיקה ויומן שינויים |
+
+- כל טבלה מוגנת ב־RLS. שינויי מלאי, העברות, תקלות והחזרה לשימוש מתבצעים רק דרך פונקציות שבודקות הרשאה, ושינוי ישיר נחסם.
+- קבצים נשמרים ב־bucket פרטי. קישור למסמך (`/api/doc/<id>`) בודק הרשאה מול טבלת המסמכים ומול Storage, ויוצר קישור חתום שתקף ל־60 שניות.
+- הייצוא (`/api/export`) רץ כמשתמש עצמו, כך שה־RLS חל גם על הדוחות. דוח כלל־חברתי דורש הרשאת הנהלה.
+- אתר שאין למשתמש הרשאה אליו מחזיר 404, בדיוק כמו אתר שלא קיים.
+- אין הרשמה ציבורית (`enable_signup: false`). משתמשים מצטרפים רק בהזמנה.
+
+## כללי מלאי עיקריים
+
+- **מעקב פרטני:** לכל יחידה מזהה `BN-000123`. הכמות במסך מחושבת מספירת היחידות ולא מוזנת בנפרד.
+- **מעקב כמותי:** היתרה מחושבת רק מתנועות (קליטה, יציאה, התאמה, העברה). מלאי שלילי נחסם במסד.
+- **ספירה:** שדה ריק = ״טרם נספר״ ונשמר כ־`NULL`, בנפרד מ־0. היתרה הקודמת מוצגת ליד השדה אבל לא מועתקת אליו. הגשת ספירה לא משנה יתרות. כל פער מתעדכן כ״התאמה״ נפרדת, עם סיבה חובה.
+- **העברה:** יצא ← במעבר ← התקבל. בזמן ההעברה הציוד לא נספר באף אתר. רק אתר היעד מאשר קבלה, ורק אז הציוד משויך אליו.
+- **בדיקות:** כל הבדיקות נשמרות ולא ניתנות למחיקה. פריט ללא תיעוד לא מוצג כתקין. דרישה לא ידועה מוצגת כ״חסר״ ולא כ״לא חל״. כשבדיקה נכשלת, נפתחת תקלה והפריט לא זמין.
+- **החזרה לשימוש:** דורשת תיעוד תיקון, מסמך או תמונה ומאשר מורשה. אפשר להגדיר שנדרשת גם בדיקה תקינה חדשה.
+
+## הקמה
+
+### 1. Supabase
+1. ליצור פרויקט ב־Supabase.
+2. להריץ את המיגרציות: `npx supabase link --project-ref <ref>` ואז `npx supabase db push`, או להדביק את קובצי `supabase/migrations` לפי הסדר ב־SQL Editor.
+3. ב־Auth → Providers → Email: לכבות **Allow new users to sign up**.
+4. ב־Auth → URL Configuration: להגדיר Site URL לכתובת האפליקציה, ולהוסיף אותה ל־Redirect URLs.
+5. ב־Auth → Email Templates, בתבניות **Invite user** ו־**Reset password**, להחליף את הקישור ב:
+   ```
+   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/auth/set-password
+   ```
+   (בתבנית האיפוס: `type=recovery`)
+
+### 2. האפליקציה
+```bash
+cd binum
+npm install
+cp .env.example .env.local   # למלא URL, anon key, service role key, כתובת האתר
+npm run upload:catalog       # העלאת 49 תמונות הקטלוג ל־Storage
+npm run build && npm start   # או פריסה ל־Vercel עם אותם משתני סביבה
+```
+`SUPABASE_SERVICE_ROLE_KEY` משמש רק בשרת: להזמנות (אחרי בדיקת מנהל מערכת) ולסקריפטים. אסור לחשוף אותו לדפדפן.
+
+### 3. אתרים ומשתמשים
+מלאו את `import-templates/sites.csv` ו־`users.csv` (פירוט ב־`import-templates/README.md`), ואז:
+```bash
+npm run import -- --sites import-templates/sites.csv --users import-templates/users.csv
+```
+הסקריפט שולח הזמנות במייל. אפשר להריץ אותו שוב: אתרים מתעדכנים לפי קוד ומשתמשים לפי דוא״ל.
+הגדרת מנהל המערכת הראשון: לייבא שורה עם `global_access=admin`.
+
+### 4. אחרי ההקמה
+- **כללי בדיקה:** לכל סוג ציוד להגדיר ״נדרשת / לא נדרשת״ (מסך קטלוג) ותדירות, מקור ותאריך אימות (מסך כללי בדיקה). כרגע כל 49 הסוגים מסומנים ״לא ידוע (חסר)״.
+- **סוג מעקב:** פרטני או כמותי. ברירת המחדל בקטלוג ההתחלתי היא הצעה בלבד, ואפשר לשנות אותה.
+- **תמונות:** תמונות ההמחשה לקוחות מאתרים חיצוניים (הקישור לכל אחת שמור ומוצג). לפני הפצה מחוץ לחברה צריך לוודא הרשאת שימוש, או להחליף אותן בתמונות של בינום (מסך קטלוג ← החלפת תמונה).
+
+## פיתוח מקומי ובדיקות
 
 ```bash
+npx supabase start                 # דורש Docker
+npx supabase db reset              # מיגרציות + קטלוג
+npm run seed:demo                  # אתרי דמו פיקטיביים; סיסמת דמו: Demo-Binum-2026!
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run test:db                    # הרשאות, ספירות, העברות, תקלות (מול Supabase מקומי)
+npm run build && npm start & npm run test:e2e
 ```
+משתמשי דמו: `admin.demo@example.com`, `hanhala.demo@example.com`, `manager.a.demo@example.com`, `manager.b.demo@example.com`, `inspector.a.demo@example.com`.
+הבדיקות יוצרות אתרי ״בדיקה״ ומשתמשים זמניים. יש להריץ אותן רק על סביבה מקומית או סביבת בדיקות, לא על הייצור.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+כל הזכויות שמורות לאריאל בן עמי

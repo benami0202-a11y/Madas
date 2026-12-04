@@ -11,7 +11,8 @@
     "seed:demo": "tsx --env-file=.env.local scripts/seed-demo.ts",
     "import": "tsx --env-file=.env.local scripts/import.ts",
     "upload:catalog": "tsx --env-file=.env.local scripts/upload-catalog-images.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "tsx --env-file=.env.local --test --test-concurrency=1 tests/e2e.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -107,3 +107,8 @@ export function errMsg(e: unknown): string {
   }
   return String(e);
 }
+
+/** current time (ms); server components render once per request */
+export function nowMs(): number {
+  return Date.now();
+}
