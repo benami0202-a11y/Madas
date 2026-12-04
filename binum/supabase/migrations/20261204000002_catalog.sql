@@ -1,0 +1,63 @@
+-- Initial catalog: 49 equipment types from the form "טופס מלאי מצולם לאתר בנייה".
+-- Images are illustrations only (third-party sources, see image_source_url).
+-- Verify usage rights or replace with Binum photos before any distribution outside the company.
+-- tracking is a suggested default; inspection_required starts as 'unknown' until the company's
+-- professional authority sets it per type. No quantities are imported.
+
+insert into public.categories(name, sort_order) values
+  ('קידוח, הריסה וחיתוך', 1),
+  ('בטון, טיח וריצוף', 2),
+  ('שאיבה, ניקיון ותשתיות', 3),
+  ('מדידה וכלים ידניים', 4),
+  ('שינוע, גישה ובטיחות', 5);
+
+insert into public.equipment_types(catalog_no, name, category_id, tracking, image_path, image_source_url, sort_order) values
+  (1, 'קונגו 5 ק״ג', (select id from public.categories where name = 'קידוח, הריסה וחיתוך'), 'individual', 'base/01.jpg', 'https://www.bosch-professional.com/de/de/products/gsh-500-0611338700', 1),
+  (2, 'קונגו 10 ק״ג', (select id from public.categories where name = 'קידוח, הריסה וחיתוך'), 'individual', 'base/02.jpg', 'https://jawad-alsaffar.com/shop/en/20220-bosch-gsh-11-e-demo-h-demolition-hammer.html', 2),
+  (3, 'פטישון נטען', (select id from public.categories where name = 'קידוח, הריסה וחיתוך'), 'individual', 'base/03.jpg', 'https://www.bosch-professional.com/ch/de/products/gbh-18v-26-0611909000', 3),
+  (4, 'פטישון חשמלי', (select id from public.categories where name = 'קידוח, הריסה וחיתוך'), 'individual', 'base/04.jpg', 'https://www.hornbach.de/p/bosch-bohrhammer-gbh-2-26-professional-sds-plus-im-koffer-06112a3000/12489102/', 4),
+  (5, 'דיסק 9 אינץ׳', (select id from public.categories where name = 'קידוח, הריסה וחיתוך'), 'individual', 'base/05.jpg', 'https://www.leroymerlin.fr/produits/meuleuse-angle-230-mm-2200-w-makita-ga9020-1-96913881.html', 5),
+  (6, 'דיסק 4.5 אינץ׳', (select id from public.categories where name = 'קידוח, הריסה וחיתוך'), 'individual', 'base/06.jpg', 'https://www.bosch-professional.com/be/fr/products/gws-7-115-0601388106', 6),
+  (7, 'מסור עץ עגול', (select id from public.categories where name = 'קידוח, הריסה וחיתוך'), 'individual', 'base/07.jpg', 'https://construproductos.com/producto/sierra-circular-hs7600-QoGmX', 7),
+  (8, 'ג׳יגסו (מסור אנכי)', (select id from public.categories where name = 'קידוח, הריסה וחיתוך'), 'individual', 'base/08.jpg', 'https://www.leroymerlin.fr/produits/scie-sauteuse-filaire-bosch-professional-gst-90-be-650-w-36578241.html', 8),
+  (9, 'משחזת ישרה', (select id from public.categories where name = 'קידוח, הריסה וחיתוך'), 'individual', 'base/09.jpg', 'https://www.obi.de/p/6866131/bosch-professional-geradschleifer-ggs-28-lce-im-karton', 9),
+  (10, 'מקדחת יהלום עם מעמד', (select id from public.categories where name = 'קידוח, הריסה וחיתוך'), 'individual', 'base/10.jpg', 'https://www.homedepot.com/p/rental/Hilti-Core-Rig-Drill-Rental-3510639/316821780', 10),
+  (11, 'מערבל צבע וטיט', (select id from public.categories where name = 'בטון, טיח וריצוף'), 'individual', 'base/11.jpg', 'https://www.toolstation.be/collomix-handmixer-xo-1-r-hf/p11435', 11),
+  (12, 'ויברטור לבטון', (select id from public.categories where name = 'בטון, טיח וריצוף'), 'individual', 'base/12.jpg', 'https://makitalatinamerica.com/en/product/348-cordless-concrete-vibrator', 12),
+  (13, 'דוד בטון', (select id from public.categories where name = 'בטון, טיח וריצוף'), 'individual', 'base/13.jpg', 'https://www.axess-industries.com/stockage/bennes/a-beton/benne-a-beton-p-105371', 13),
+  (14, 'מערבל בטון (בטוניירה)', (select id from public.categories where name = 'בטון, טיח וריצוף'), 'individual', 'base/14.jpg', 'https://www.raygrahams.com/products/3726-belle-minimix150-professional-cement-mixer-stand.aspx', 14),
+  (15, 'מכונת פוליש', (select id from public.categories where name = 'בטון, טיח וריצוף'), 'individual', 'base/15.jpg', 'https://clinus.pl/szorowarki/karcher/3335-szorowarka-jednotarczowa-karcher-bds-43150-c-classic', 15),
+  (16, 'חותך קרמיקה ידני', (select id from public.categories where name = 'בטון, טיח וריצוף'), 'individual', 'base/16.jpg', 'https://its.co.uk/pd/TS66-MAX-Rubi-TS-66-MAX-26-Manual-Tile-Cutter-_RUBTS66MAX.htm', 16),
+  (17, 'מסור רטוב לקרמיקה', (select id from public.categories where name = 'בטון, טיח וריצוף'), 'individual', 'base/17.jpg', 'https://www.dewalt.com/en-us/product/d24000/10-heavy-duty-wet-tile-saw', 17),
+  (18, 'פלטה מהדקת', (select id from public.categories where name = 'בטון, טיח וריצוף'), 'individual', 'base/18.jpg', 'https://www.baumamaquinaria.com/placa-compactadora-wacker-neuson-vp1550.html', 18),
+  (19, 'כף טייחים', (select id from public.categories where name = 'בטון, טיח וריצוף'), 'quantity', 'base/19.jpg', 'https://www.all-wall.com/Marshalltown-Bright-Stainless-Trowel-12151', 19),
+  (20, 'אקדח סיליקון', (select id from public.categories where name = 'בטון, טיח וריצוף'), 'quantity', 'base/20.jpg', 'https://jvtuonti.fi/tuote/patruunapuristin-tajima-convoy-lite-310-ml/', 20),
+  (21, 'משאבת אפס קטנה', (select id from public.categories where name = 'שאיבה, ניקיון ותשתיות'), 'individual', 'base/21.jpg', 'https://shop.landwater.com.au/products/tsurumi-lsc1-4s-0-48kw-portable-submersible-drainage-pump-with-swing-check-valve-max-168lpm-110kpa', 21),
+  (22, 'משאבת אפס גדולה', (select id from public.categories where name = 'שאיבה, ניקיון ותשתיות'), 'individual', 'base/22.jpg', 'https://zarocloud.base.ec/items/122865104', 22),
+  (23, 'מפוח', (select id from public.categories where name = 'שאיבה, ניקיון ותשתיות'), 'individual', 'base/23.jpg', 'https://www.toolcraft.co.za/products/makita-cordless-blower-dub185z-tool-only', 23),
+  (24, 'שואב אבק תעשייתי', (select id from public.categories where name = 'שאיבה, ניקיון ותשתיות'), 'individual', 'base/24.jpg', 'https://www.hygiene-shop.com/nass-und-trockensauger/kaercher-nt-30-1-tact-te-l-nass-und-trockensauger', 24),
+  (25, 'מכונת שטיפה בלחץ', (select id from public.categories where name = 'שאיבה, ניקיון ותשתיות'), 'individual', 'base/25.jpg', 'https://hosteleria10.com/lavado/hidrolimpiadoras/karcher-limpiadora-vapor-hd-5-15-c.html', 25),
+  (26, 'קומפרסור', (select id from public.categories where name = 'שאיבה, ניקיון ותשתיות'), 'individual', 'base/26.jpg', 'https://squareshardware.ca/products/makita-mac2400-big-bore-2-5-hp-air-compressor', 26),
+  (27, 'גנרטור נייד', (select id from public.categories where name = 'שאיבה, ניקיון ותשתיות'), 'individual', 'base/27.jpg', 'https://www.narbonneaccessoires.fr/fr-fr/groupe-electrogene/groupe-electrogene-portable-honda-eu22i-p-17157.htm', 27),
+  (28, 'תוף כבל מאריך', (select id from public.categories where name = 'שאיבה, ניקיון ותשתיות'), 'individual', 'base/28.jpg', 'https://www.manomano.fr/p/enrouleur-electrique-25-m-4-prises-cable-h05vv-f3g15-brennenstuhl-1062911?model_id=1062911', 28),
+  (29, 'זרקור עבודה', (select id from public.categories where name = 'שאיבה, ניקיון ותשתיות'), 'individual', 'base/29.jpg', 'https://www.casadasfuradeiras.com.br/lanterna-18v-gli-18v-1900-s-bateria-s-carregador-bosch-0601446400/p/0202088', 29),
+  (30, 'מברגה', (select id from public.categories where name = 'שאיבה, ניקיון ותשתיות'), 'individual', 'base/30.jpg', 'https://makita.com.au/cordless/combos-kits/18v-single-tool-kits/hammer-driver-driver-drills/ddf484rfe-18v-mobile-brushless-heavy-duty-driver-drill-kit', 30),
+  (31, 'מברגת אימפקט', (select id from public.categories where name = 'שאיבה, ניקיון ותשתיות'), 'individual', 'base/31.jpg', 'https://racetools.fr/products/visseuse-a-chocs-makita-dtd153z-18v-li-ion-170nm-machine-nue', 31),
+  (32, 'פלס לייזר', (select id from public.categories where name = 'מדידה וכלים ידניים'), 'individual', 'base/32.jpg', 'https://www.totaltools.com.au/119412-multi-line-laser-level-red-beam-gll380p-0601063s00', 32),
+  (33, 'מד מרחק לייזר', (select id from public.categories where name = 'מדידה וכלים ידניים'), 'individual', 'base/33.jpg', 'https://www.fg.com.br/medidor-de-distancia-a-laser-50-m-laser-vermelho-glm-50-27-c-bosch/p', 33),
+  (34, 'פלס אלומיניום', (select id from public.categories where name = 'מדידה וכלים ידניים'), 'quantity', 'base/34.jpg', 'https://www.tooler.de/catalog/product/view/id/803725/', 34),
+  (35, 'סרט מדידה', (select id from public.categories where name = 'מדידה וכלים ידניים'), 'quantity', 'base/35.jpg', 'https://www.bunnings.com.au/stanley-fatmax-xtreme-tape-measure-8m_p0660587', 35),
+  (36, 'פטיש בנאים', (select id from public.categories where name = 'מדידה וכלים ידניים'), 'quantity', 'base/36.jpg', 'https://sydneytools.com.au/product/estwing-e320blc-20oz-bricklayer-hammer', 36),
+  (37, 'מפתח צינורות', (select id from public.categories where name = 'מדידה וכלים ידניים'), 'quantity', 'base/37.jpg', 'https://www.aabtools.com/p/ridgid/31010/heavy-duty-pipe-wrench-10-inches', 37),
+  (38, 'מגזרי פח', (select id from public.categories where name = 'מדידה וכלים ידניים'), 'quantity', 'base/38.jpg', 'https://www.macblair.com/stanley-fatmax-aviation-snips-250mm', 38),
+  (39, 'לום פירוק', (select id from public.categories where name = 'מדידה וכלים ידניים'), 'quantity', 'base/39.jpg', 'https://www.lowes.com/pd/Stanley-FATMAX-24-in-Steel-Wrecking-Bar/999973736', 39),
+  (40, 'מריצה', (select id from public.categories where name = 'שינוע, גישה ובטיחות'), 'quantity', 'base/40.jpg', 'https://www.cmt.co.uk/haemmerlin-90l-wheelbarrow', 40),
+  (41, 'עגלת משטחים', (select id from public.categories where name = 'שינוע, גישה ובטיחות'), 'individual', 'base/41.jpg', 'https://www.toyotamaterialhandling.com.au/enquiry/', 41),
+  (42, 'סולם אלומיניום', (select id from public.categories where name = 'שינוע, גישה ובטיחות'), 'individual', 'base/42.jpg', 'https://www.wasserstrom.com/restaurant-supplies-equipment/werner%C2%AE-366-aluminum-250-lb-6-ft-step-ladder-668402', 42),
+  (43, 'מגדל פיגום נייד', (select id from public.categories where name = 'שינוע, גישה ובטיחות'), 'individual', 'base/43.jpg', 'https://www.bossaccesstowers.com/products/mobile-tower-system/all-boss-towers/BoSSLadderspanAGR/40003200', 43),
+  (44, 'רתמת בטיחות', (select id from public.categories where name = 'שינוע, גישה ובטיחות'), 'individual', 'base/44.jpg', 'https://petzl.com.au/products/newton-easyfit', 44),
+  (45, 'קסדת בטיחות', (select id from public.categories where name = 'שינוע, גישה ובטיחות'), 'quantity', 'base/45.jpg', 'https://www.tengerszem.hu/petzl_vertex_ipari_vedosisak_15491', 45),
+  (46, 'משקפי מגן', (select id from public.categories where name = 'שינוע, גישה ובטיחות'), 'quantity', 'base/46.jpg', 'https://henryschein.com.au/infection-control/protective-apparel/safety-glasses/uvex-pheos-clear-lens-black-grey-arms-anti-scratch-fog', 46),
+  (47, 'אוזניות מגן', (select id from public.categories where name = 'שינוע, גישה ובטיחות'), 'quantity', 'base/47.jpg', 'https://www.atom.com.au/products/optime%E2%84%A2-iii-headband-earmuff-class-5-black-red', 47),
+  (48, 'ערכת עזרה ראשונה', (select id from public.categories where name = 'שינוע, גישה ובטיחות'), 'quantity', 'base/48.jpg', 'https://www.sklep-firetech.waw.pl/wyposazenie/pierwsza-pomoc/apteczki-przenosne/apteczka-przemyslowa-pierwszej-pomocy-przenosna-cederroth-first-aid-kit-xl', 48),
+  (49, 'ארגז פסולת (כ־2 מ״ק)', (select id from public.categories where name = 'שינוע, גישה ובטיחות'), 'individual', 'base/49.jpg', 'https://www.redskapsfabriken.se/product/bm-container-2m3', 49);
