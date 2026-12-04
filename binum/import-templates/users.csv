@@ -1,0 +1,6 @@
+email,full_name,job_title,phone,global_access,site_codes,site_role,can_record_inspections,can_approve_return
+pm1@example.com,שם מנהל פרויקט,מנהל פרויקט,050-0000000,,SITE-001,manager,לא,לא
+safety@example.com,שם ממונה בטיחות,ממונה בטיחות,050-0000000,,SITE-001;SITE-002,inspector,כן,כן
+ceo@example.com,שם מנכ״ל,מנכ״ל,,management,,,,
+office@example.com,שם מזכירה,מזכירה,,management,,,,
+it@example.com,שם מנהל מערכת,מנהל מערכת,,admin,,,,
