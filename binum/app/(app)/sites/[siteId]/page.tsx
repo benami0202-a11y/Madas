@@ -88,7 +88,7 @@ export default async function SitePage({ params, searchParams }: { params: Promi
             </select>
           </div>
           <input type="hidden" name="filter" value={sp.filter ?? ""} />
-          <button className="btn-secondary">{t("סינון")}</button>
+          <button className="btn-secondary"><span aria-hidden>🔍</span> {t("חיפוש")}</button>
         </form>
         <div className="flex flex-wrap gap-2 mt-3">
           {[["", t("קיים באתר")], ["unavailable", t("לא זמין")], ["attention", t("דורש טיפול")], ["all", t("כל הקטלוג")]].map(([v, l]) => (
@@ -97,7 +97,12 @@ export default async function SitePage({ params, searchParams }: { params: Promi
         </div>
       </div>
 
-      {!rows.length && <Empty>{t("אין ציוד שתואם לסינון.")}</Empty>}
+      {!rows.length && (
+        <Empty>
+          {t("אין ציוד שתואם לסינון.")}
+          {perms.canEdit && <div className="mt-3"><Link href={`${base}/receive`} className="btn-primary"><span aria-hidden>➕</span> {t("קליטת ציוד")}</Link></div>}
+        </Empty>
+      )}
       <ul className="space-y-2">
         {rows.map(({ ty, units, qty, unavailable }) => (
           <li key={ty.id} className="card p-3">
